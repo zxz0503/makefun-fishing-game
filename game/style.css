@@ -1,0 +1,67 @@
+/* Lantern Bay page shell: the game is one canvas, letterboxed on a deep-sea backdrop. */
+
+:root {
+  color-scheme: dark;
+  --backdrop: #0a1622;
+  --ink: #e8f1f2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(120% 90% at 50% 0%, #14324a 0%, var(--backdrop) 70%);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+#stage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+#pond {
+  display: block;
+  width: min(1280px, 100%);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(160, 210, 220, 0.18);
+  background: #123;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#fallback {
+  display: none;
+  max-width: 34rem;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.no-canvas #pond {
+  display: none;
+}
+
+.no-canvas #fallback {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  #stage {
+    padding: 4px;
+  }
+
+  #pond {
+    border-radius: 6px;
+  }
+}
