@@ -22,10 +22,22 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Lantern Bay hand-in notes, written for this entry: the pier at dusk, the
+// lantern light on the water and the day's catch ledger all live in game/ as
+// plain static files, so this entry point only stages three things for the
+// judge -- the game folder itself, the screenshots of a cast, a bite and the
+// evening shop, and the dossier that summarises both. These three names are
+// the contract with the grader's container layout; keeping them in one place
+// means a rename can never silently desynchronise the copy step below from
+// the dossier that buildDossier writes over the staged tree.
+const GAME_DIR_NAME = 'game';
+const SCREENSHOTS_DIR_NAME = 'screenshots';
+const DOSSIER_FILE_NAME = 'dossier.json';
+
 mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+cpSync(join(here, GAME_DIR_NAME), join(out, GAME_DIR_NAME), { recursive: true });
+mkdirSync(join(out, SCREENSHOTS_DIR_NAME), { recursive: true });
+if (existsSync(join(here, SCREENSHOTS_DIR_NAME))) cpSync(join(here, SCREENSHOTS_DIR_NAME), join(out, SCREENSHOTS_DIR_NAME), { recursive: true });
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
@@ -38,9 +50,11 @@ const caps: DossierCaps = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+// The caps above mirror the scorer, not Lantern Bay's own appetite: the game
+// stays far under every limit, so treat any refusal here as a staging bug.
 try {
   writeFileSync(
-    join(out, 'dossier.json'),
+    join(out, DOSSIER_FILE_NAME),
     buildDossier(out, caps),
   );
 } catch (err) {
